@@ -1,0 +1,891 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>30-Day No Sugary Drinks Challenge</title>
+
+<style>
+:root {
+  --bg:#f4f7f6;
+  --card:#ffffff;
+  --primary:#10b981;
+  --light:#d1fae5;
+  --text:#1f2937;
+  --muted:#6b7280;
+  --border:#e5e7eb;
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+body {
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  padding:24px 16px;
+}
+
+.container {
+  width:100%;
+  max-width:760px;
+  background:var(--card);
+  border-radius:20px;
+  padding:28px;
+  box-shadow:0 10px 25px rgba(0,0,0,.05);
+}
+
+header {
+  text-align:center;
+  margin-bottom:24px;
+}
+
+h1 {
+  font-size:1.65rem;
+  margin-bottom:8px;
+}
+
+.subtitle {
+  color:var(--muted);
+  font-size:.9rem;
+  margin-top:5px;
+}
+
+.section {
+  margin-top:28px;
+}
+
+.section h2 {
+  font-size:1.15rem;
+  margin-bottom:12px;
+}
+
+.stats {
+  background:#f9fafb;
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:16px 20px;
+  margin-bottom:24px;
+}
+
+.stats-top {
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:10px;
+  font-weight:600;
+}
+
+.progress-track {
+  height:12px;
+  background:#e5e7eb;
+  border-radius:999px;
+  overflow:hidden;
+}
+
+.progress-fill {
+  height:100%;
+  width:0;
+  background:var(--primary);
+  transition:width .3s;
+}
+
+.banner {
+  display:none;
+  background:var(--light);
+  color:#047857;
+  padding:16px;
+  border-radius:12px;
+  text-align:center;
+  font-weight:600;
+  margin-bottom:20px;
+}
+
+.banner.show {
+  display:block;
+}
+
+.near-finish {
+  display:none;
+  background:#fef3c7;
+  color:#92400e;
+  padding:16px;
+  border-radius:12px;
+  text-align:center;
+  margin-bottom:20px;
+}
+
+.near-finish.show {
+  display:block;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(115px,1fr));
+  gap:12px;
+}
+
+.day-card {
+  border:2px solid var(--border);
+  border-radius:14px;
+  padding:14px 8px;
+  text-align:center;
+  background:white;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.day-card.checked {
+  background:var(--light);
+  border-color:var(--primary);
+}
+
+.day-card.locked {
+  background:#f3f4f6;
+  color:#9ca3af;
+  border-style:dashed;
+  cursor:not-allowed;
+}
+
+.day-card.today {
+  border-color:var(--primary);
+}
+
+.day-num {
+  font-weight:700;
+  margin-bottom:5px;
+}
+
+.day-date {
+  font-size:.78rem;
+  color:var(--muted);
+  margin-bottom:10px;
+}
+
+.checkbox-circle {
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  border:2px solid #cbd5e1;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.1rem;
+  color:transparent;
+  background:white;
+}
+
+.checked .checkbox-circle {
+  background:var(--primary);
+  border-color:var(--primary);
+  color:white;
+}
+
+.locked .checkbox-circle {
+  color:#9ca3af;
+  background:#e5e7eb;
+  border-color:#d1d5db;
+}
+
+.legend {
+  display:flex;
+  gap:14px;
+  flex-wrap:wrap;
+  margin-top:16px;
+  color:var(--muted);
+  font-size:.8rem;
+}
+
+/* PHOTO SECTION */
+
+.photo-card {
+  background:#f9fafb;
+  border:1px solid var(--border);
+  padding:16px;
+  border-radius:14px;
+  margin-top:12px;
+}
+
+.photo-card p {
+  color:var(--muted);
+  font-size:.85rem;
+  margin:7px 0 12px;
+}
+
+.photo-card input {
+  width:100%;
+  font-size:.85rem;
+}
+
+.photo-preview {
+  display:none;
+  width:100%;
+  max-height:280px;
+  object-fit:cover;
+  border-radius:12px;
+  margin-top:14px;
+  border:2px solid var(--primary);
+}
+
+.photo-label {
+  font-weight:700;
+}
+
+/* REWARDS */
+
+.reward-card {
+  padding:14px;
+  margin-top:10px;
+  border-radius:12px;
+  background:#f3f4f6;
+  color:#9ca3af;
+  transition:.2s;
+}
+
+.reward-card.unlocked {
+  background:#d1fae5;
+  color:#047857;
+}
+
+.reward-card strong {
+  display:block;
+  margin-bottom:5px;
+}
+
+.reward-card small {
+  font-size:12px;
+}
+
+.footer {
+  display:flex;
+  justify-content:flex-end;
+  margin-top:24px;
+}
+
+.reset-btn {
+  background:transparent;
+  border:1px solid #d1d5db;
+  color:var(--muted);
+  padding:9px 14px;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.note {
+  text-align:center;
+  color:var(--muted);
+  font-size:.78rem;
+  margin-top:16px;
+}
+
+@media(max-width:420px) {
+  .container {
+    padding:18px 12px;
+  }
+
+  .grid {
+    grid-template-columns:repeat(3,1fr);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+  <h1>🥤 30-Day No Sugary Drinks Challenge</h1>
+
+  <p class="subtitle">
+    Start: Nov 28, 2026 • End: Dec 27, 2026
+  </p>
+
+  <p class="subtitle">
+    One day at a time. Choose your health. 🌱
+  </p>
+</header>
+
+<!-- PROGRESS -->
+
+<div class="stats">
+
+  <div class="stats-top">
+    <span id="progress-text">Completed: 0 / 30 Days</span>
+    <span id="percent-text">0%</span>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+
+</div>
+
+<!-- COMPLETED -->
+
+<div class="banner" id="complete-banner">
+  🎉 Congratulations!
+  <br>
+  You completed the 30-Day Challenge!
+  <br>
+  🏆 You are a Challenge Champion!
+</div>
+
+<!-- NEAR FINISH -->
+
+<div class="near-finish" id="near-finish">
+  🌟 You're almost there!
+  <br>
+  Only a few days left until the finish line.
+  <br>
+  Keep going! You can do it! 💚
+</div>
+
+<!-- CALENDAR -->
+
+<div class="section">
+
+  <h2>📅 Daily Progress</h2>
+
+  <div class="grid" id="days-grid"></div>
+
+  <div class="legend">
+    <span>🟢 Completed</span>
+    <span>⭕ Available</span>
+    <span>🔒 Future day</span>
+  </div>
+
+</div>
+
+<!-- PHOTO RECORD -->
+
+<div class="section">
+
+  <h2>📸 My Transformation</h2>
+
+  <p class="subtitle">
+    Capture your journey. Compare your beginning and ending.
+  </p>
+
+  <!-- DAY 1 -->
+
+  <div class="photo-card">
+
+    <div class="photo-label">
+      🌱 Day 1 — My Starting Face
+    </div>
+
+    <p>
+      Take a photo of your face on the first day.
+      This is where your journey begins!
+    </p>
+
+    <input
+      type="file"
+      id="day1Photo"
+      accept="image/*"
+    >
+
+    <img
+      id="day1Preview"
+      class="photo-preview"
+      alt="Day 1 face"
+    >
+
+  </div>
+
+  <!-- DAY 30 -->
+
+  <div class="photo-card">
+
+    <div class="photo-label">
+      🏆 Day 30 — My Final Face
+    </div>
+
+    <p>
+      Take another photo after completing the challenge.
+      Look how far you have come!
+    </p>
+
+    <input
+      type="file"
+      id="day30Photo"
+      accept="image/*"
+    >
+
+    <img
+      id="day30Preview"
+      class="photo-preview"
+      alt="Day 30 face"
+    >
+
+  </div>
+
+</div>
+
+<!-- REWARDS -->
+
+<div class="section">
+
+  <h2>🎁 Achievement Rewards</h2>
+
+  <p class="subtitle">
+    Every milestone is a reason to be proud.
+  </p>
+
+  <div id="rewards"></div>
+
+</div>
+
+<!-- RESET -->
+
+<div class="footer">
+  <button class="reset-btn" id="reset-btn">
+    Reset Progress
+  </button>
+</div>
+
+<p class="note">
+  Your progress and photos are automatically saved on this device.
+</p>
+
+</div>
+
+<script>
+
+// ===================================
+// BASIC SETTINGS
+// ===================================
+
+const TOTAL_DAYS = 30;
+
+const STORAGE_KEY = "no_sugary_drinks_2026_11_28";
+
+const START_DATE = new Date(2026, 10, 28);
+
+const DAY1_PHOTO_KEY = "challenge_day1_face";
+
+const DAY30_PHOTO_KEY = "challenge_day30_face";
+
+let completedDays = {};
+
+try {
+
+  completedDays = JSON.parse(
+    localStorage.getItem(STORAGE_KEY) || "{}"
+  );
+
+  if (
+    !completedDays ||
+    typeof completedDays !== "object" ||
+    Array.isArray(completedDays)
+  ) {
+    completedDays = {};
+  }
+
+} catch {
+  completedDays = {};
+}
+
+const grid = document.getElementById("days-grid");
+
+
+// ===================================
+// DATE FUNCTIONS
+// ===================================
+
+function dateOnly(date) {
+
+  return new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate()
+  );
+
+}
+
+function formatDate(date) {
+
+  return date.toLocaleDateString("en-US", {
+    month:"short",
+    day:"numeric",
+    year:"numeric"
+  });
+
+}
+
+
+// ===================================
+// COUNT COMPLETED DAYS
+// ===================================
+
+function getCompletedCount() {
+
+  return Object.keys(completedDays).filter(key => {
+
+    const day = Number(key);
+
+    return (
+      Number.isInteger(day) &&
+      day >= 1 &&
+      day <= TOTAL_DAYS &&
+      completedDays[key] === true
+    );
+
+  }).length;
+
+}
+
+
+// ===================================
+// UPDATE STATISTICS
+// ===================================
+
+function updateStats() {
+
+  const count = getCompletedCount();
+
+  const percent = Math.round(
+    count / TOTAL_DAYS * 100
+  );
+
+  document.getElementById("progress-text").textContent =
+    `Completed: ${count} / ${TOTAL_DAYS} Days`;
+
+  document.getElementById("percent-text").textContent =
+    `${percent}%`;
+
+  document.getElementById("progress-fill").style.width =
+    `${percent}%`;
+
+  document.getElementById("complete-banner")
+    .classList.toggle("show", count === TOTAL_DAYS);
+
+}
+
+
+// ===================================
+// ACHIEVEMENT REWARDS
+// ===================================
+
+function updateRewards() {
+
+  const count = getCompletedCount();
+
+  const milestones = [5, 10, 15, 20, 25, 30];
+
+  const rewards = document.getElementById("rewards");
+
+  rewards.innerHTML = milestones.map(day => {
+
+    const unlocked = count >= day;
+
+    const title = day === 30
+      ? "🏆 Challenge Champion!"
+      : `⭐ ${day} Days Achievement`;
+
+    return `
+
+      <div class="reward-card ${unlocked ? "unlocked" : ""}">
+
+        <strong>
+          ${unlocked ? "🔓" : "🔒"} ${title}
+        </strong>
+
+        <small>
+          ${unlocked
+            ? "🎉 Reward unlocked! Congratulations!"
+            : `Complete ${day - count} more days to unlock this reward.`
+          }
+        </small>
+
+      </div>
+
+    `;
+
+  }).join("");
+
+  document.getElementById("near-finish")
+    .classList.toggle(
+      "show",
+      count >= 26 && count < 30
+    );
+
+}
+
+
+// ===================================
+// RENDER CALENDAR
+// ===================================
+
+function renderGrid() {
+
+  grid.innerHTML = "";
+
+  const today = dateOnly(new Date());
+
+  for (let i = 0; i < TOTAL_DAYS; i++) {
+
+    const dayNumber = i + 1;
+
+    const currentDate = new Date(START_DATE);
+
+    currentDate.setDate(
+      START_DATE.getDate() + i
+    );
+
+    const isFuture =
+      dateOnly(currentDate) > today;
+
+    const isChecked =
+      completedDays[dayNumber] === true;
+
+    const isToday =
+      currentDate.getTime() === today.getTime();
+
+    const card = document.createElement("button");
+
+    card.type = "button";
+
+    card.className = "day-card";
+
+    if (isChecked) card.classList.add("checked");
+
+    if (isFuture) card.classList.add("locked");
+
+    if (isToday) card.classList.add("today");
+
+    card.disabled = isFuture;
+
+    const day = document.createElement("div");
+
+    day.className = "day-num";
+
+    day.textContent = `Day ${dayNumber}`;
+
+    const date = document.createElement("div");
+
+    date.className = "day-date";
+
+    date.textContent = formatDate(currentDate);
+
+    const circle = document.createElement("div");
+
+    circle.className = "checkbox-circle";
+
+    circle.textContent = isChecked
+      ? "✓"
+      : isFuture ? "🔒" : "";
+
+    card.append(day, date, circle);
+
+    card.addEventListener("click", () => {
+
+      if (
+        dateOnly(currentDate) >
+        dateOnly(new Date())
+      ) return;
+
+      if (completedDays[dayNumber]) {
+
+        delete completedDays[dayNumber];
+
+      } else {
+
+        completedDays[dayNumber] = true;
+
+      }
+
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(completedDays)
+      );
+
+      renderGrid();
+
+    });
+
+    grid.appendChild(card);
+
+  }
+
+  updateStats();
+
+  updateRewards();
+
+}
+
+
+// ===================================
+// SAVE FACE PHOTOS
+// ===================================
+
+function setupPhoto(inputId, previewId, storageKey) {
+
+  const input = document.getElementById(inputId);
+
+  const preview = document.getElementById(previewId);
+
+  // Load saved photo
+
+  const saved = localStorage.getItem(storageKey);
+
+  if (saved) {
+
+    preview.src = saved;
+
+    preview.style.display = "block";
+
+  }
+
+  input.addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+
+      alert("Please select an image.");
+
+      return;
+
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+
+      const img = new Image();
+
+      img.onload = function() {
+
+        const canvas = document.createElement("canvas");
+
+        const maxSize = 700;
+
+        let width = img.width;
+
+        let height = img.height;
+
+        if (width > height && width > maxSize) {
+
+          height *= maxSize / width;
+
+          width = maxSize;
+
+        } else if (height > maxSize) {
+
+          width *= maxSize / height;
+
+          height = maxSize;
+
+        }
+
+        canvas.width = width;
+
+        canvas.height = height;
+
+        canvas.getContext("2d").drawImage(
+          img,
+          0,
+          0,
+          width,
+          height
+        );
+
+        const compressed = canvas.toDataURL(
+          "image/jpeg",
+          0.75
+        );
+
+        try {
+
+          localStorage.setItem(
+            storageKey,
+            compressed
+          );
+
+          preview.src = compressed;
+
+          preview.style.display = "block";
+
+        } catch {
+
+          alert(
+            "Storage is full. Please use a smaller photo."
+          );
+
+        }
+
+      };
+
+      img.src = e.target.result;
+
+    };
+
+    reader.readAsDataURL(file);
+
+  });
+
+}
+
+
+// ===================================
+// INITIALIZE PHOTOS
+// ===================================
+
+setupPhoto(
+  "day1Photo",
+  "day1Preview",
+  DAY1_PHOTO_KEY
+);
+
+setupPhoto(
+  "day30Photo",
+  "day30Preview",
+  DAY30_PHOTO_KEY
+);
+
+
+// ===================================
+// RESET PROGRESS
+// ===================================
+
+document.getElementById("reset-btn")
+.addEventListener("click", () => {
+
+  if (
+    confirm(
+      "Are you sure you want to reset all progress?"
+    )
+  ) {
+
+    completedDays = {};
+
+    localStorage.removeItem(STORAGE_KEY);
+
+    renderGrid();
+
+  }
+
+});
+
+
+// ===================================
+// START WEBSITE
+// ===================================
+
+renderGrid();
+
+</script>
+
+</body>
+</html>
